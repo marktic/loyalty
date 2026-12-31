@@ -60,6 +60,24 @@ class SyncReferencePointsTest extends DatabaseTestCase
         self::assertSame(0, $this->balance(5));
     }
 
+    public function test_one_reference_gives_points_in_more_tenants(): void
+    {
+        $this->sync(10);
+        $this->sync(4, 6, 21, 2);
+        self::assertFalse($this->sync(10));
+        self::assertSame(10, $this->balance(5));
+        self::assertSame(4, $this->balance(6, 2));
+
+        $this->sync(0);
+        self::assertSame(0, $this->balance(5));
+        self::assertSame(4, $this->balance(6, 2));
+
+        $this->sync(10);
+        SyncReferencePoints::forKey('shifts', 21)->withContext('team')->handle(0);
+        self::assertSame(0, $this->balance(5));
+        self::assertSame(0, $this->balance(6, 2));
+    }
+
     public function test_nothing_is_created_without_points(): void
     {
         self::assertFalse($this->sync(0));

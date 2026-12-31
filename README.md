@@ -16,9 +16,11 @@ $wallet = FindOrCreateWallet::for($person)->inTenant($event)->withContext('team'
 SyncReferencePoints::for($volunteerShift)->toOwner($person)->inTenant($event)->withContext('team')
     ->withDescription('Start area, 30 May')->handle(10);
 
-// Takes the points back, with a negative transaction
+// Takes the points back, with a negative transaction. With inTenant(), only the ones in that tenant
 SyncReferencePoints::for($volunteerShift)->withContext('team')->handle(0);
 ```
+
+One reference can give points in more tenants: call `SyncReferencePoints` for each of them.
 
 `mkt_loyalty_wallets.points` is the total of the approved transactions. Use the actions and not `insert()`, because the
 save of the ORM writes 0 as NULL.

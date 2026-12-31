@@ -22,6 +22,9 @@ use Throwable;
  * the action can run any number of times. The points that the reference gave to other owners are taken back, so it can
  * also move to another owner.
  *
+ * With a tenant, only the points in that tenant are counted and corrected, so one reference can give points in more
+ * tenants, with one call for each. Without a tenant, handle(0) takes back the points from all of them.
+ *
  * It counts all the approved transactions of the reference in the context. Use another context for a separate bonus.
  * It opens its own transaction on the loyalty connection, so do not call it inside another one on that connection.
  */
@@ -69,7 +72,7 @@ class SyncReferencePoints extends Action
     }
 
     /**
-     * @param int $points 0 takes back everything, and needs no owner or tenant
+     * @param int $points 0 takes back the points, and needs no owner
      * @return bool if something changed
      */
     public function handle(int $points): bool
@@ -129,7 +132,8 @@ class SyncReferencePoints extends Action
     {
         $query = LoyaltyModels::pointTransactions()->newQuery();
         $query->setCols('wallet_id', 'points');
-        foreach (self::toWhere($this->referenceValues() + ['status' => TransactionStatus::Approved->value]) as $where) {
+        $values = ($this->tenant ? $this->tenantValues() : []) + $this->referenceValues();
+        foreach (self::toWhere($values + ['status' => TransactionStatus::Approved->value]) as $where) {
             $query->where(...$where);
         }
 
