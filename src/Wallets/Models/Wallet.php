@@ -10,6 +10,8 @@ use Marktic\Loyalty\AbstractBase\Models\LoyaltyRecord;
 /**
  * Class Wallet
  * @package Marktic\Loyalty\Wallets\Models
+ *
+ * @property int $points the total of the approved transactions
  */
 class Wallet extends LoyaltyRecord
 {
