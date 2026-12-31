@@ -12,15 +12,13 @@ use Marktic\Loyalty\PointTransactions\Enums\TransactionStatus;
  * Class PointTransaction
  * @package Marktic\Loyalty\PointTransactions\Models
  *
+ * @property int $wallet_id
+ * @property int $points
+ * @property string $description
  * @property TransactionStatus $status
  */
 class PointTransaction extends LoyaltyRecord
 {
     use RecordHasMetadataTrait;
-
-    protected function initCasts(): void
-    {
-        parent::initCasts();
-        $this->addCast('status', TransactionStatus::class);
-    }
+    use HasTransactionStatusTrait;
 }
